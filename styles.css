@@ -1,0 +1,2 @@
+/* Keep tool and command names on one line in the tables */
+.table td:first-child, .table th:first-child { white-space: nowrap; }

@@ -1,0 +1,119 @@
+---
+title: "nrtqclib"
+subtitle: "The automated NRT QC tests, run alike on every product"
+---
+
+nrtqclib is a Python library that runs the automated near real time (NRT)
+quality control (QC) tests on temperature and salinity profiles. It reads one
+Parquet file of observations, runs each test, and writes one flag column per
+test and a final flag per variable. When the file carries the flags it was
+distributed with, nrtqclib also compares the two. Each run is set by a YAML
+file, so it can be repeated exactly. Version {{< var nrtqclib.version >}} is
+part of nrt-audit {{< var suite.version >}}.
+
+[Documentation](https://nrtqclib.readthedocs.io/) ·
+[Code](https://github.com/AIQC-Hub/nrtqclib) ·
+[PyPI](https://pypi.org/project/nrtqclib/) ·
+[DOI {{< var nrtqclib.doi >}}](https://doi.org/{{< var nrtqclib.doi >}})
+
+## Its part in the audit
+
+nrtqclib is the reference the distributed flags are compared with. It runs
+the tests of the recommendations for in situ data
+([doi:10.13155/36230](https://doi.org/10.13155/36230)), with the same code and
+settings on every product and independently of the products' own QC. Its
+flags are a fixed, open reference, not the truth. Where they differ from the
+distributed flags, the per-test columns show which test is behind the
+difference.
+
+## The tests
+
+| Test | Level | Catches |
+| --------------------- | ------------ | -------------------------------------------------------- |
+| `impossible_date` | profile | A date that is missing, too early or in the future |
+| `impossible_location` | profile | A latitude or longitude that is missing or out of bounds |
+| `position_on_land` | profile | A position on land, from the depth seastamp adds |
+| `global_range` | observation | A value no ocean water can have |
+| `regional_range` | observation | A value outside the range of the region |
+| `pressure_increasing` | observation | Pressure that stalls or goes back up the profile |
+| `spike` | observation | A value standing out from both neighbours |
+| `gradient` | observation | Too steep a change between neighbouring levels |
+| `digit_rollover` | observation | A jump from a sensor counter wrapping around |
+| `stuck_value` | profile | A sensor reporting the same value all the way down |
+| `density_inversion` | observation | Lighter water under heavier water |
+| `temp_to_psal` | observation | Salinity computed from a bad temperature |
+
+Flags are `1` (good), `3` (probably bad) and `4` (bad). Each test has a page
+with its reasoning and parameters, starting at the
+[QC items overview](https://nrtqclib.readthedocs.io/en/latest/qc_items/overview.html).
+
+## Install
+
+nrtqclib needs Python 3.12 or newer. Install it in a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install nrtqclib=={{< var nrtqclib.version >}}
+python -c "import nrtqclib; print(nrtqclib.__version__)"
+```
+
+`uv pip install` works the same way. nrtqclib is not on conda-forge, so in a
+conda environment install it with `pip`. See the
+[installation tutorial](https://nrtqclib.readthedocs.io/en/latest/tutorial/installation.html).
+
+## The input
+
+One Parquet file, one row per observation, as ctddump writes it, with the
+`bathymetry` column seastamp adds for the position on land test:
+
+| Columns | Used for |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| `platform_code`, `profile_no`, `observation_no` | Which profile and level each row is |
+| `profile_timestamp`, `longitude`, `latitude` | The date and location tests |
+| `pres`, `temp`, `psal` | Every other test |
+| `bathymetry` | The position on land test |
+| `temp_qc`, `psal_qc` | The distributed flags, for the comparison (optional) |
+
+## Quick start
+
+Write a configuration from the template, edit it, and run it:
+
+```python
+import nrtqclib as nq
+
+nq.write_config_template("nrt_qc_config.yaml")
+# Edit the paths, the input file name and the regional ranges, then:
+config = nq.read_config("nrt_qc_config.yaml")
+print(config)          # what the run will do
+nq.run_nrt_qc(config)
+```
+
+The template's regional ranges are an example for the Mediterranean, and the
+position on land test is not in it. Set the ranges of your region and add the
+test, as the [Example](../example.qmd) shows. Every key is described in the
+[configuration reference](https://nrtqclib.readthedocs.io/en/latest/configuration/nrtqc.html).
+
+## What it writes
+
+| File | Holds |
+| --------------------------------------------------------- | ------------------------------------------------------------ |
+| `nrt_qc/nrt_qc_output.parquet` | Every input column, one flag column per test and variable (`temp_qc_spike`, `qc_impossible_date`), and the final flags `temp_nrt_flag` and `psal_nrt_flag` |
+| `compare/nrt_qc_flag_comparison_temp.tsv`, `..._psal.tsv` | The distributed flags against the new ones: the contingency table, agreement measures and, per test, how often it failed for each distributed flag |
+| `qc/nrt_qc_flags.parquet` | The test flags before the final flags, which can be switched off |
+
+The final flag of a variable is the most severe of its tests' flags. A test
+can be set to flag `3` instead of `4`, or kept as a column without counting
+in the final flag.
+
+## Many datasets at once
+
+`run_batch` runs the same configuration over a list of datasets and returns a
+summary of every run:
+
+```python
+summary = nq.run_batch("datasets.txt", nrt_qc_config="nrt_qc_config.yaml", verbose=True)
+```
+
+See the [tutorial](https://nrtqclib.readthedocs.io/en/latest/tutorial/overview.html)
+for the whole workflow from the NetCDF files.

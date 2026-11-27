@@ -30,7 +30,8 @@ A [Quarto](https://quarto.org) website:
 | File | Page |
 | --- | --- |
 | `index.qmd` | Overview: the tools, how they fit together, example outputs |
-| `install.qmd` | Installing each tool at the bundled version |
+| `tools/*.qmd` | One page per tool: what it does, its part in the audit, install, a quick start, its commands and outputs |
+| `install.qmd` | What each tool needs, and all four installed at the bundled versions |
 | `example.qmd` | The Baltic NRT product, from its NetCDF files to the flag differences |
 | `cite.qmd` | How to cite, and the versions and DOIs of this release |
 
@@ -42,6 +43,19 @@ quarto render     # into _site/
 `.github/workflows/publish.yml` renders the site and deploys it to GitHub
 Pages on every push to `main`.
 
+## Branches
+
+Gitflow, without pull requests:
+
+- `main` holds the released versions, and every push to it publishes the
+  site. Nothing is committed to it directly.
+- `develop` integrates the work. Nothing is committed to it directly either.
+- Work happens on `feature/<name>` branches from `develop`, merged back with
+  `git merge --no-ff` and then deleted.
+- A release is a `release/<version>` branch from `develop`, where the
+  versions are set (below), merged with `--no-ff` into `main`, tagged there,
+  and merged back into `develop`.
+
 ## Releasing
 
 A release names one version of each tool. To make one:
@@ -51,7 +65,8 @@ A release names one version of each tool. To make one:
    `.zenodo.json` (the description and `related_identifiers`), and the
    versions in the table above. A tool's version DOI is on its Zenodo record.
 2. Add the release to `CHANGELOG.md`.
-3. Tag it (`v1.0.0`) on `main` and make a GitHub release of the tag. Zenodo
+3. Merge the release branch into `main`, tag the merge (`v1.0.0`) and make
+   a GitHub release of the tag. Zenodo
    archives it and assigns its DOI. On the first release, enable the
    repository in Zenodo's GitHub settings beforehand, then add the concept DOI
    to `CITATION.cff` and `cite.qmd`.

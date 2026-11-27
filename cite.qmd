@@ -20,7 +20,7 @@ releases. Each is archived on Zenodo, where its version DOI resolves to
 exactly that release and its concept DOI to the latest.
 
 | Tool | Version | Released | Version DOI | Concept DOI |
-| --- | --- | --- | --- | --- |
+| ------------ | ------------ | ------------ | ------------ | ------------ |
 | ctddump | {{< var ctddump.version >}} | {{< var ctddump.date >}} | [{{< var ctddump.doi >}}](https://doi.org/{{< var ctddump.doi >}}) | [{{< var ctddump.concept_doi >}}](https://doi.org/{{< var ctddump.concept_doi >}}) |
 | seastamp | {{< var seastamp.version >}} | {{< var seastamp.date >}} | [{{< var seastamp.doi >}}](https://doi.org/{{< var seastamp.doi >}}) | [{{< var seastamp.concept_doi >}}](https://doi.org/{{< var seastamp.concept_doi >}}) |
 | nrtqclib | {{< var nrtqclib.version >}} | {{< var nrtqclib.date >}} | [{{< var nrtqclib.doi >}}](https://doi.org/{{< var nrtqclib.doi >}}) | [{{< var nrtqclib.concept_doi >}}](https://doi.org/{{< var nrtqclib.concept_doi >}}) |

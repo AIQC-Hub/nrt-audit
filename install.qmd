@@ -2,77 +2,57 @@
 title: "Install"
 ---
 
-The commands below install the versions this release of nrt-audit bundles.
-Leave out the version to get the latest instead. ctddump and seastamp are
-command-line programs written in Rust, nrtqclib is a Python package, and
-nrtqc-diff is a project you clone and run with `uv`.
+The four tools install separately: ctddump and seastamp are programs you
+download, nrtqclib is a Python package, and nrtqc-diff is a project you clone.
+The commands below install the versions nrt-audit {{< var suite.version >}}
+bundles, on Linux or macOS. Each tool's page has the other ways to install it.
 
-## ctddump
+## What you need
 
-The release archives build HDF5 and netCDF into the program, so nothing else
-has to be installed. Pick the target of your platform: `x86_64-unknown-linux-gnu`,
+| Tool | Version | How | Needs |
+| -------------------- | ------------ | ------------------------------ | ------------------------------------------------------------ |
+| [ctddump](tools/ctddump.qmd) | {{< var ctddump.version >}} | Release archive, or `cargo install` | Nothing for the archive. For downloading data, the [Copernicus Marine Toolbox](https://help.marine.copernicus.eu/en/collections/9080063-copernicus-marine-toolbox) and a free account |
+| [seastamp](tools/seastamp.qmd) | {{< var seastamp.version >}} | Release archive, or `cargo install` | Nothing for the archive. Its reference data (GEBCO and GSHHG for the audit) |
+| [nrtqclib](tools/nrtqclib.qmd) | {{< var nrtqclib.version >}} | `pip install` | Python 3.12 or newer |
+| [nrtqc-diff](tools/nrtqc-diff.qmd) | {{< var nrtqc_diff.version >}} | `git clone`, then `uv sync` | [uv](https://docs.astral.sh/uv/), [Quarto](https://quarto.org) 1.9 or newer for its site, R 4.3 or newer for its figures |
+
+## All four at once
+
+Set `TARGET` to your platform: `x86_64-unknown-linux-gnu`,
 `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin` or `aarch64-apple-darwin`.
 
 ```bash
-VERSION=v{{< var ctddump.version >}}
 TARGET=x86_64-unknown-linux-gnu
-curl -LO "https://github.com/AIQC-Hub/ctddump/releases/download/$VERSION/ctddump-$VERSION-$TARGET.tar.gz"
-tar -xzf "ctddump-$VERSION-$TARGET.tar.gz"
-mkdir -p ~/.local/bin && mv "ctddump-$VERSION-$TARGET/ctddump" ~/.local/bin/
-ctddump --version
-```
+mkdir -p ~/.local/bin ~/nrt-audit && cd ~/nrt-audit
 
-The archive also holds ctddump's helper scripts, among them
-`scripts/download_data.sh`, used in the [Example](example.qmd). With a Rust
-toolchain and the HDF5 and netCDF headers, `cargo install ctddump --version
-{{< var ctddump.version >}}` builds it instead. See ctddump's
-[installation guide](https://aiqc-hub.github.io/ctddump/installation.html).
+# ctddump and seastamp: the programs, and their folders for the helper scripts
+for tool in ctddump:v{{< var ctddump.version >}} seastamp:v{{< var seastamp.version >}}; do
+  name=${tool%%:*}; version=${tool#*:}
+  curl -LO "https://github.com/AIQC-Hub/$name/releases/download/$version/$name-$version-$TARGET.tar.gz"
+  tar -xzf "$name-$version-$TARGET.tar.gz"
+  cp "$name-$version-$TARGET/$name" ~/.local/bin/
+done
 
-## seastamp
-
-The same way, from seastamp's releases:
-
-```bash
-VERSION=v{{< var seastamp.version >}}
-TARGET=x86_64-unknown-linux-gnu
-curl -LO "https://github.com/AIQC-Hub/seastamp/releases/download/$VERSION/seastamp-$VERSION-$TARGET.tar.gz"
-tar -xzf "seastamp-$VERSION-$TARGET.tar.gz"
-mkdir -p ~/.local/bin && mv "seastamp-$VERSION-$TARGET/seastamp" ~/.local/bin/
-seastamp --version
-```
-
-Or `cargo install seastamp --version {{< var seastamp.version >}}`. seastamp
-looks positions up in reference datasets that are not bundled with it. The
-archive's `scripts/download_data.sh` fetches them, and the
-[Example](example.qmd) needs only the GEBCO bathymetry grid. See seastamp's
-[installation guide](https://aiqc-hub.github.io/seastamp/installation.html).
-
-## nrtqclib
-
-nrtqclib needs Python 3.12 or newer. Install it in a virtual environment:
-
-```bash
+# nrtqclib, in a virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 pip install nrtqclib=={{< var nrtqclib.version >}}
-python -c "import nrtqclib; print(nrtqclib.__version__)"
+
+# nrtqc-diff
+git clone --branch v{{< var nrtqc_diff.version >}} https://github.com/AIQC-Hub/nrtqc-diff.git
+(cd nrtqc-diff && uv sync)
 ```
 
-`uv pip install` works the same way. nrtqclib is not on conda-forge, so in a
-conda environment install it with `pip`. See nrtqclib's
-[installation tutorial](https://nrtqclib.readthedocs.io/en/latest/tutorial/installation.html).
-
-## nrtqc-diff
-
-nrtqc-diff needs [uv](https://docs.astral.sh/uv/), and
-[Quarto](https://quarto.org) 1.9 or newer to render its site. Its analyses,
-which draw the figures, need R 4.3 or newer.
+Then check each one:
 
 ```bash
-git clone --branch v{{< var nrtqc_diff.version >}} https://github.com/AIQC-Hub/nrtqc-diff.git
-cd nrtqc-diff
-uv sync
-uv run nrtqc-diff --help
+ctddump --version
+seastamp --version
+python -c "import nrtqclib; print(nrtqclib.__version__)"
+(cd nrtqc-diff && uv run nrtqc-diff --help)
 ```
 
-See nrtqc-diff's [README](https://github.com/AIQC-Hub/nrtqc-diff#readme).
+`~/.local/bin` has to be on your `PATH`. If `ctddump` is not found, add
+`export PATH="$HOME/.local/bin:$PATH"` to your shell's start-up file.
+
+The [Example](example.qmd) then runs them on one product.

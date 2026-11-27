@@ -1,0 +1,139 @@
+---
+title: "ctddump"
+subtitle: "From the NetCDF files of a product to one clean table of observations"
+---
+
+ctddump is a command-line program, written in Rust, that reads the CTD
+profiles of the Copernicus Marine in situ products from their NetCDF files and
+writes them as Parquet, one row per observation. It then merges the files of a
+product, numbers its profiles, sorts each profile by pressure, and removes the
+profiles that cannot be tested and the duplicates, keeping a record of what it
+removed. Version {{< var ctddump.version >}} is part of nrt-audit
+{{< var suite.version >}}.
+
+[Documentation](https://aiqc-hub.github.io/ctddump/) ·
+[Code](https://github.com/AIQC-Hub/ctddump) ·
+[crates.io](https://crates.io/crates/ctddump) ·
+[DOI {{< var ctddump.doi >}}](https://doi.org/{{< var ctddump.doi >}})
+
+## Its part in the audit
+
+Every later step works on the table ctddump builds, so its choices are part of
+the audit. It reads each product as its files store it, which lets the audit
+see what a user downloads: the data mode of every value, the flags, and the
+positions and platform codes as given. Before it sorts a profile by pressure,
+`checkpres` records the profiles whose pressure steps back up, which the sort
+would hide. Its duplicate list shows the same profile stored more than once,
+within one platform or under several platform codes. Its reports and
+duplicate lists feed nrtqc-diff's analyses.
+
+## What it reads
+
+| Subcommand | Source | Files it looks for |
+| --------------------- | ------------------------------------------------------------ | ------------------ |
+| `nrt_ar` | Arctic NRT product | `AR_PR_CT_*.nc` |
+| `nrt_bo` | Baltic NRT product | `BO_PR_CT_*.nc` |
+| `nrt_mo` | Mediterranean NRT product | `MO_PR_CT_*.nc` |
+| `nrt_gl` | Global NRT product | `GL_PR_CT_*.nc` |
+| `cora`, `cora_legacy` | CORA, the delayed mode collection, in its current and its older layout | `*.nc` |
+| `generic` | Any NetCDF file laid out like the Copernicus ones, described by a mapping file | `*.nc` |
+
+See [Your own NetCDF files](https://aiqc-hub.github.io/ctddump/your-own-netcdf.html)
+for the mapping file.
+
+## Install
+
+Download the archive for your platform from the release and put `ctddump` on
+your `PATH`. HDF5 and netCDF are built in, so nothing else is needed. The
+targets are `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`,
+`x86_64-apple-darwin` and `aarch64-apple-darwin`.
+
+```bash
+VERSION=v{{< var ctddump.version >}}
+TARGET=x86_64-unknown-linux-gnu
+curl -LO "https://github.com/AIQC-Hub/ctddump/releases/download/$VERSION/ctddump-$VERSION-$TARGET.tar.gz"
+tar -xzf "ctddump-$VERSION-$TARGET.tar.gz"
+mkdir -p ~/.local/bin && mv "ctddump-$VERSION-$TARGET/ctddump" ~/.local/bin/
+ctddump --version
+```
+
+Keep the unpacked folder: it holds the helper scripts described below. With a
+Rust toolchain and the HDF5 and netCDF development headers
+(`sudo apt-get install libhdf5-dev libnetcdf-dev` on Debian or Ubuntu,
+`brew install hdf5` on macOS), you can build it instead:
+
+```bash
+cargo install ctddump --version {{< var ctddump.version >}}
+```
+
+See the [installation guide](https://aiqc-hub.github.io/ctddump/installation.html)
+for checksums and building from source.
+
+## Quick start
+
+Convert one file of the Baltic NRT product, read its metadata, and summarise
+the result:
+
+```bash
+ctddump convert nrt_bo BO_PR_CT_SomePlatform.nc profile.parquet
+ctddump header nrt BO_PR_CT_SomePlatform.nc profile.yaml
+ctddump report parquet --level profile --format text profile.parquet
+```
+
+A whole product goes through the same steps for every file. The
+[Example](../example.qmd) runs them on the Baltic product.
+
+## The commands
+
+Every command takes `--help`.
+
+| Command | What it does |
+| ------------------------------- | ------------------------------------------------------------ |
+| `convert` | One NetCDF file to Parquet |
+| `batch convert`, `batch header` | Every matching file of a folder tree to Parquet or YAML, in parallel |
+| `header` | One file's metadata (global attributes, variables) to YAML |
+| `checkpres` | Lists the profiles whose pressure steps back up, before they are sorted, as stored bottom up or going down and up again |
+| `concat convert` | Merges the Parquet files of a product, numbers profiles and observations, sorts each profile by pressure, drops rows without pressure |
+| `filter` | Keeps or drops whole profiles by a longitude and latitude box |
+| `dropna` | Drops profiles with no temperature, no salinity or no pressure at all |
+| `dropqc` | Drops profiles whose time or position flag is set and not good |
+| `markdup` | Marks profiles sharing a date and position (rounded) across platforms, and lists them |
+| `dedup` | Keeps one profile of each duplicate group, the one with the most observations |
+| `compare` | How far two products hold each other's profiles, for example an NRT product and CORA |
+| `report` | Summarises a Parquet file (whole, per platform or per profile) or a YAML file |
+
+## The table it writes
+
+One row per observation, the same for every source:
+
+| Columns | What they hold |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `platform_code`, `profile_no`, `observation_no` | The platform, the profile within it, the observation within the profile |
+| `profile_timestamp`, `longitude`, `latitude` | When and where |
+| `time_qc`, `position_qc` | The profile's time and position flags, empty when the file has none |
+| `pres`, `deph`, `temp`, `psal` | The measurements, `NaN` where missing |
+| `temp_qc`, `psal_qc`, `pres_qc`, `deph_qc` | The flags the file carries for each value |
+| `temp_dm`, `psal_dm`, `pres_dm` | The data mode of each value, `R`, `A` or `D`, empty when the file does not say |
+| `filename` | The file the row came from |
+
+See the [output schema](https://aiqc-hub.github.io/ctddump/output-schema.html)
+for every column and its type.
+
+## Helper scripts
+
+The release archive carries seven scripts that run the whole pipeline for the
+Arctic, Baltic and Mediterranean products, each phase reading the one before:
+download (with the Copernicus Marine Toolbox), convert, clean, remove
+duplicates, compare the products, and write a summary page per product and a
+site from them. Each prints what it will do and asks before starting.
+
+```bash
+scripts/download_data.sh download baltic
+scripts/convert_data.sh baltic
+```
+
+See [Helper scripts](https://aiqc-hub.github.io/ctddump/scripts.html) and the
+regional workflows, for example the
+[Baltic Sea](https://aiqc-hub.github.io/ctddump/examples/baltic.html). The
+[example report site](https://aiqc-hub.github.io/ctddump-report-example/) is
+what the last two phases write.

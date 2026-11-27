@@ -4,6 +4,7 @@ project:
   render:
     - "*.qmd"
     - "tools/*.qmd"
+  post-render: scripts/page_titles.py
 
 website:
   title: "nrt-audit"

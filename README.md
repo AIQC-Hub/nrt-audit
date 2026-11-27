@@ -40,6 +40,8 @@ quarto preview    # while editing
 quarto render     # into _site/
 ```
 
+`scripts/page_titles.py`, run after each render, separates the page and site
+names in the browser titles with a vertical bar instead of Quarto's en dash.
 `.github/workflows/publish.yml` renders the site and deploys it to GitHub
 Pages on every push to `main`.
 

@@ -1,0 +1,101 @@
+---
+title: "nrtqc-diff"
+subtitle: "Where the distributed flags and nrtqclib's disagree"
+---
+
+nrtqc-diff compares the flags distributed with the profiles with the flags
+nrtqclib sets for the same observations. It has three parts. A build step in
+Python trims nrtqclib's output to the profiles where either side flags
+something, and writes small Parquet files. A static site queries those files
+in the browser, with no server, so it can be hosted on GitHub Pages. And the
+analyses measure the differences, as tables in Python and figures in R, for
+the site's Analyses pages and for a manuscript. Version
+{{< var nrtqc_diff.version >}} is part of nrt-audit {{< var suite.version >}}.
+
+[Site](https://aiqc-hub.github.io/nrtqc-diff/) ·
+[Code](https://github.com/AIQC-Hub/nrtqc-diff) ·
+[Data releases](https://github.com/AIQC-Hub/nrtqc-diff-data/releases) ·
+[DOI {{< var nrtqc_diff.doi >}}](https://doi.org/{{< var nrtqc_diff.doi >}})
+
+## Its part in the audit
+
+nrtqc-diff is where the audit's findings come from. It compares the two sets
+of flags value by value, finds where the differences come from (a product, a
+platform, a profile, a test), and measures each issue. It also keeps apart
+what should not be compared with automated tests: profiles in delayed mode,
+whose flags may be an operator's, profiles whose data mode the files do not
+give, and profiles on land, whose differences are mostly about the position.
+
+## The site
+
+| Page | Shows |
+| -------------------- | ------------------------------------------------------------ |
+| Regions and products | One row per product: how much of it was kept, and how the two sets of flags line up, with the share of observations they disagree on |
+| Platforms | One row per platform of a product, to find which platforms the differences come from, and a click lists its profiles |
+| Dashboard | One profile at a time: temperature and salinity against pressure, each point coloured by which side flagged it, and which nrtqclib tests failed |
+| Analyses | The figures and tables that measure each issue |
+
+The profiles are split into groups, mostly by data mode: NRT only, delayed
+mode, data mode unknown, and on land. NRT only is the default.
+
+## Install
+
+nrtqc-diff is run from a clone, with [uv](https://docs.astral.sh/uv/) for
+Python. Rendering the site needs [Quarto](https://quarto.org) 1.9 or newer,
+and drawing the analyses' figures needs R 4.3 or newer.
+
+```bash
+git clone --branch v{{< var nrtqc_diff.version >}} https://github.com/AIQC-Hub/nrtqc-diff.git
+cd nrtqc-diff
+uv sync
+uv run nrtqc-diff --help
+```
+
+## Quick start, on demo data
+
+A script writes small synthetic inputs, so the site can be tried without any
+real data:
+
+```bash
+uv run python scripts/make_demo_data.py   # synthetic nrtqclib output
+uv run nrtqc-diff build -c config/datasets.yaml
+bash scripts/fetch_assets.sh              # DuckDB WASM and Plotly, once
+bash scripts/serve.sh                     # render the site and open it
+```
+
+## On your own data
+
+The build reads a configuration listing the variables to compare and the
+datasets. Point each dataset at an nrtqclib output file:
+
+```yaml
+datasets:
+  - id: bal_nrt
+    region: Baltic Sea
+    product: NRT
+    label: Baltic NRT
+    path: ~/nrt-audit-example/data/nrt_qc_0001/nrt_qc/nrt_qc_output.parquet
+```
+
+Keep the rest of `config/datasets.yaml` as it is: it names the flag columns
+(`temp_qc` and `temp_nrt_flag`, and the same for salinity), the flag values
+that count as bad, and the data mode columns ctddump writes. Then build and
+serve as above. The build streams each file rather than loading it, so a
+product of a hundred million observations does not have to fit in memory.
+
+## The analyses
+
+`uv run nrtqc-diff analyse` reads nrtqclib's output with ctddump's and
+seastamp's reports, and writes small tables (about 4 MB in all).
+`Rscript analysis/run_all.R` draws the figures from those tables, as SVG for
+the site and PDF for a manuscript. The R scripts never read observations.
+Which reports the analyses read is set in the `analyses` section of the
+configuration. See `docs/ANALYSES.md` in the repository.
+
+## Data releases
+
+The site and its analyses are published from a data release, a fixed set of
+the files the build and the analyses wrote, with a record of the tools,
+versions and reference data that made them. The releases are on
+[nrtqc-diff-data](https://github.com/AIQC-Hub/nrtqc-diff-data/releases), so the
+figures and tables can be redrawn without running the tools again.

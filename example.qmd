@@ -164,9 +164,8 @@ bash scripts/serve.sh
 ```
 
 The site shows, per product, platform and profile, where the distributed
-flags and nrtqclib's disagree. `uv run nrtqc-diff analyse` writes the tables
-behind the published analyses. See nrtqc-diff's
-[documentation](https://github.com/AIQC-Hub/nrtqc-diff#documentation).
+flags and nrtqclib's disagree. The analyses that measure each issue also read
+ctddump's and seastamp's reports (see [nrtqc-diff](tools/nrtqc-diff.qmd#the-analyses)).
 
 ## nrtqc-diff on demo data
 

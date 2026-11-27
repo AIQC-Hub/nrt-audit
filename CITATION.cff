@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: "If you use nrt-audit, please cite the release you used, with the metadata in this file."
+type: software
+title: "nrt-audit"
+abstract: >-
+  A suite of four open tools to audit the near real time (NRT) quality control
+  flags of in situ ocean profiles from the distributed files alone: ctddump
+  converts the NetCDF files of the Copernicus Marine in situ products to
+  Parquet and cleans them, seastamp stamps every position with the sea floor
+  depth, nrtqclib runs the automated NRT QC tests, and nrtqc-diff compares the
+  distributed flags with nrtqclib's. Each release names the version of each
+  tool it bundles.
+authors:
+  - family-names: "Saito"
+    given-names: "Takaya"
+repository-code: "https://github.com/AIQC-Hub/nrt-audit"
+url: "https://aiqc-hub.github.io/nrt-audit/"
+license: MIT
+keywords:
+  - oceanography
+  - CTD
+  - quality control
+  - near real time
+  - Copernicus Marine
+version: "1.0.0"
+date-released: "2026-11-27"
+references:
+  - type: software
+    title: "ctddump"
+    authors:
+      - family-names: "Saito"
+        given-names: "Takaya"
+    version: "0.37.2"
+    date-released: "2026-11-09"
+    doi: "10.5281/zenodo.24093111"
+    repository-code: "https://github.com/AIQC-Hub/ctddump"
+  - type: software
+    title: "seastamp"
+    authors:
+      - family-names: "Saito"
+        given-names: "Takaya"
+    version: "0.19.1"
+    date-released: "2026-11-09"
+    doi: "10.5281/zenodo.24094203"
+    repository-code: "https://github.com/AIQC-Hub/seastamp"
+  - type: software
+    title: "nrtqclib"
+    authors:
+      - family-names: "Saito"
+        given-names: "Takaya"
+    version: "0.1.7"
+    date-released: "2026-11-12"
+    doi: "10.5281/zenodo.24167919"
+    repository-code: "https://github.com/AIQC-Hub/nrtqclib"
+  - type: software
+    title: "nrtqc-diff"
+    authors:
+      - family-names: "Saito"
+        given-names: "Takaya"
+    version: "0.18.0"
+    date-released: "2026-11-18"
+    doi: "10.5281/zenodo.24345538"
+    repository-code: "https://github.com/AIQC-Hub/nrtqc-diff"

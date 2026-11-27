@@ -1,0 +1,26 @@
+# The tool versions this release of nrt-audit bundles. The pages read them with
+# {{< var ... >}}. CITATION.cff and .zenodo.json repeat them: change all three
+# together (README.md, "Releasing").
+suite:
+  version: 1.0.0
+  date: 2026-11-27
+ctddump:
+  version: 0.37.2
+  date: 2026-11-09
+  doi: 10.5281/zenodo.24093111
+  concept_doi: 10.5281/zenodo.24091418
+seastamp:
+  version: 0.19.1
+  date: 2026-11-09
+  doi: 10.5281/zenodo.24094203
+  concept_doi: 10.5281/zenodo.24093772
+nrtqclib:
+  version: 0.1.7
+  date: 2026-11-12
+  doi: 10.5281/zenodo.24167919
+  concept_doi: 10.5281/zenodo.24167918
+nrtqc_diff:
+  version: 0.18.0
+  date: 2026-11-18
+  doi: 10.5281/zenodo.24345538
+  concept_doi: 10.5281/zenodo.24094695

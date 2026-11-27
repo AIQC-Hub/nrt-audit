@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+
+website:
+  title: "nrt-audit"
+  description: "Open tools to audit the near real time quality control flags of in situ ocean profiles"
+  site-url: https://aiqc-hub.github.io/nrt-audit/
+  repo-url: https://github.com/AIQC-Hub/nrt-audit
+  navbar:
+    left:
+      - href: index.qmd
+        text: Overview
+      - href: install.qmd
+        text: Install
+      - href: example.qmd
+        text: Example
+      - href: cite.qmd
+        text: Cite
+    right:
+      - icon: github
+        href: https://github.com/AIQC-Hub/nrt-audit
+  page-footer:
+    center: "nrt-audit {{< var suite.version >}}, MIT licence"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true

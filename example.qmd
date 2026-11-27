@@ -1,0 +1,181 @@
+---
+title: "Example"
+subtitle: "The Baltic NRT product, from its NetCDF files to the flag differences"
+---
+
+This walk-through runs the four tools on the Copernicus Marine in situ NRT
+product of the Baltic Sea (INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032). Every
+step keeps its files under one folder:
+
+```bash
+E=~/nrt-audit-example
+mkdir -p $E/source $E/work $E/input $E/data $E/config $E/reference
+```
+
+To try nrtqc-diff alone first, without downloading anything, see
+[its demo data](#nrtqc-diff-on-demo-data) at the end.
+
+## 1. Download the NetCDF files
+
+ctddump's release archive (see [Install](install.qmd)) carries a download
+script that uses the [Copernicus Marine Toolbox](https://help.marine.copernicus.eu/en/collections/9080063-copernicus-marine-toolbox)
+(`copernicusmarine` on your `PATH`) and a free Copernicus Marine account. Run
+it from the unpacked archive:
+
+```bash
+scripts/download_data.sh login                         # once
+scripts/download_data.sh --src $E/source download baltic
+```
+
+It downloads the whole NRT product, and the region's files of CORA, the
+delayed mode collection, so it takes a while. The next step converts only the
+NRT files.
+
+## 2. Convert and clean them with ctddump
+
+```bash
+W=$E/work
+
+# One Parquet file per NRT NetCDF file (BO_PR_CT_*.nc), in parallel
+ctddump batch convert nrt_bo --output $W/pq $E/source
+
+# Merge them, numbering the profiles and observations, sorted by pressure
+ctddump concat convert $W/pq $W/merged.parquet
+
+# Drop profiles with no temperature, salinity or pressure at all
+ctddump dropna $W/merged.parquet $W/na.parquet
+
+# Drop profiles whose date or position the producer flagged bad
+ctddump dropqc $W/na.parquet $W/qc.parquet
+
+# List the duplicate profiles, then keep one profile of each group
+ctddump markdup $W/qc.parquet $W/marked.parquet $W/duplicates.tsv
+ctddump dedup $W/marked.parquet $E/input/nrt_bo.parquet
+
+# A summary of the result
+ctddump report parquet --level global --format text $E/input/nrt_bo.parquet
+```
+
+`batch convert` may print `HDF5-DIAG` messages about attributes it cannot
+find. They are harmless when the command ends with exit status 0. Every
+command is described in [ctddump's documentation](https://aiqc-hub.github.io/ctddump/).
+
+## 3. Add the sea floor depth with seastamp
+
+The position on land test needs the depth of the sea floor at each profile.
+seastamp takes it from the GEBCO grid, which its release archive's download
+script fetches (several gigabytes, resumed if interrupted):
+
+```bash
+scripts/download_data.sh --data $E/reference download gebco   # from seastamp's archive
+
+seastamp depth $E/input/nrt_bo.parquet \
+  --data $E/reference/gebco/GEBCO_2024_sub_ice_topo.nc \
+  --positive -o $E/input/nrt_bo_depth.parquet
+```
+
+`--positive` writes the depth positive at sea and negative on land, which is
+what nrtqclib's position on land test expects by default. See
+[seastamp's documentation](https://aiqc-hub.github.io/seastamp/) for the
+other datasets and options.
+
+## 4. Run the NRT QC tests with nrtqclib
+
+Write a configuration file from the template:
+
+```python
+import nrtqclib as nq
+
+nq.write_config_template("~/nrt-audit-example/config/nrt_qc_config.yaml")
+```
+
+Then edit three things in it.
+
+```yaml
+# 1. Where the input is and where the output goes
+path_info_sets:
+  - name: nrt_qc_path_1
+    common:
+      base_path: ~/nrt-audit-example/data
+    input:
+      base_path: ~/nrt-audit-example/input
+      step_folder_name: ""
+    concat:
+      step_folder_name: nrt_qc
+
+nrt_qc_sets:
+  - name: nrt_qc_0001
+    dataset_folder_name: nrt_qc_0001
+    input_file_name: nrt_bo_depth.parquet
+    # ... the other keys stay as they are
+
+# 2. The regional ranges. The template's are the Mediterranean's: replace them
+#    with the ranges your data centre's QC manual gives for the region.
+#    These values only illustrate the format.
+  - name: regional_range
+    params: { temp: { min: -2.0, max: 24.0 },
+              psal: { min: 0.0, max: 38.0 } }
+
+# 3. The position on land test, which needs seastamp's column
+qc_item_sets:
+  - name: qc_item_set_1
+    items:
+      - name: position_on_land
+      # ... the template's other items
+```
+
+Run it:
+
+```python
+config = nq.read_config("~/nrt-audit-example/config/nrt_qc_config.yaml")
+print(config)          # what the run will do
+nq.run_nrt_qc(config)
+```
+
+The output, `data/nrt_qc_0001/nrt_qc/nrt_qc_output.parquet`, holds every input
+column, one flag column per test (`temp_qc_spike`, `qc_impossible_date`) and
+the final flags `temp_nrt_flag` and `psal_nrt_flag`, beside the flags the
+files carried (`temp_qc`, `psal_qc`). The `compare/` folder holds a first
+comparison of the two, per variable. See
+[nrtqclib's tutorial](https://nrtqclib.readthedocs.io/en/latest/tutorial/running_nrt_qc.html)
+for every key and for reading the output.
+
+## 5. Compare the flags with nrtqc-diff
+
+In the nrtqc-diff folder (see [Install](install.qmd)), copy
+`config/datasets.yaml` to `config/baltic.yaml` and replace its `datasets`
+with the file nrtqclib wrote:
+
+```yaml
+datasets:
+  - id: bal_nrt
+    region: Baltic Sea
+    product: NRT
+    label: Baltic NRT
+    path: ~/nrt-audit-example/data/nrt_qc_0001/nrt_qc/nrt_qc_output.parquet
+```
+
+Build the site's data, then render the site and open it:
+
+```bash
+uv run nrtqc-diff build -c config/baltic.yaml
+bash scripts/fetch_assets.sh   # DuckDB WASM and Plotly, once
+bash scripts/serve.sh
+```
+
+The site shows, per product, platform and profile, where the distributed
+flags and nrtqclib's disagree. `uv run nrtqc-diff analyse` writes the tables
+behind the published analyses. See nrtqc-diff's
+[documentation](https://github.com/AIQC-Hub/nrtqc-diff#documentation).
+
+## nrtqc-diff on demo data
+
+nrtqc-diff ships a script that writes small synthetic inputs, so its site can
+be tried without any real data:
+
+```bash
+uv run python scripts/make_demo_data.py
+uv run nrtqc-diff build -c config/datasets.yaml
+bash scripts/fetch_assets.sh
+bash scripts/serve.sh
+```

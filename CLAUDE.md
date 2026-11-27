@@ -1,0 +1,127 @@
+# CLAUDE.md
+
+`nrt-audit`: the site and the citable release of a suite of four open tools
+that audit the near real time (NRT) quality control (QC) flags of in situ
+ocean profiles. The repository holds no tool code. It explains the tools,
+shows how to install and run them, and names, in each release, the version
+of each tool the suite bundles, so a paper can cite the four once.
+
+- Site: <https://aiqc-hub.github.io/nrt-audit/>
+- Repository: <https://github.com/AIQC-Hub/nrt-audit>
+
+| Tool | Repository | Bundled in 1.0.0 | Version DOI |
+| --- | --- | --- | --- |
+| ctddump | AIQC-Hub/ctddump (Rust CLI) | 0.37.2 | 10.5281/zenodo.24093111 |
+| seastamp | AIQC-Hub/seastamp (Rust CLI) | 0.19.1 | 10.5281/zenodo.24094203 |
+| nrtqclib | AIQC-Hub/nrtqclib (Python, PyPI) | 0.1.7 | 10.5281/zenodo.24167919 |
+| nrtqc-diff | AIQC-Hub/nrtqc-diff (Python and Quarto) | 0.18.0 | 10.5281/zenodo.24345538 |
+
+The tools are separate projects with their own releases. Read them freely
+(`gh api repos/AIQC-Hub/<tool>/...`, local clones under `/scratch/workspace/`),
+but never change them from here: an edit there is the author's decision.
+
+## Layout
+
+| File | What it is |
+| --- | --- |
+| `_quarto.yml` | The website: navbar (Overview, Tools menu, Install, Example, Cite), theme, `styles.css`, the post-render step |
+| `_variables.yml` | The suite's version and date, and each tool's version, date, version DOI and concept DOI. Pages read them with `{{< var ctddump.version >}}` |
+| `index.qmd` | Overview: the tools, how they fit together (a mermaid diagram), the example report sites |
+| `tools/*.qmd` | One page per tool: what it does, its part in the audit, install, quick start, commands, outputs, links |
+| `install.qmd` | What each tool needs, and all four installed at the bundled versions |
+| `example.qmd` | The Baltic NRT product, from download to nrtqc-diff's dashboard |
+| `cite.qmd` | How to cite the suite, and the tools' versions and DOIs |
+| `CITATION.cff` | The suite's citation, with the four tools under `references` |
+| `.zenodo.json` | Zenodo's metadata, with each tool's version DOI as `hasPart` |
+| `CHANGELOG.md` | One entry per release |
+| `scripts/page_titles.py` | Post-render step: Quarto separates page and site names in `<title>` with an en dash, this writes a vertical bar |
+| `styles.css` | Keeps tool and command names on one line in tables |
+| `.github/workflows/publish.yml` | Renders with Quarto 1.9.38 and deploys to GitHub Pages on every push to `main` |
+
+## Building and checking the site
+
+```bash
+quarto preview            # while editing
+quarto render             # into _site/, which is git-ignored
+```
+
+- Pages is set to deploy from GitHub Actions (Settings, Pages, Source), not
+  from a branch. Deploying from a branch also runs GitHub's Jekyll build,
+  which overwrites the Quarto site with the README.
+- Look at the pages, not only the build: serve `_site/` with
+  `python3 -m http.server` and screenshot with
+  `google-chrome --headless=new --screenshot=<png> --window-size=1200,1500 <url>`.
+  Remove `_site/` and `.quarto/` afterwards.
+- Pipe tables render without fixed widths. Long first-column names stay on
+  one line through `styles.css`.
+- Shortcodes (`{{< var ... >}}`) work inside code blocks too, so install
+  commands carry the bundled versions.
+
+## Writing the pages
+
+- **Never write an em dash (U+2014) or an en dash (U+2013)**, in pages,
+  docs, code, comments or commit messages. Check before committing:
+  `git ls-files -z | xargs -0 grep -lP '[\x{2013}\x{2014}]'` must print
+  nothing. The shell and the editing tools turn a written \u2013 escape
+  into the character itself, so write such escapes from Python with
+  `chr(92)` or check the file afterwards.
+- These are **Copernicus Marine in situ CTD products**, not Argo. Describe
+  the tools and tests from the Copernicus files. nrtqclib runs the tests of
+  the recommendations for in situ data NRT QC (EuroGOOS DATA-MEQ working
+  group 2010, doi:10.13155/36230), not Argo's tests adapted.
+- **nrtqclib** set the reference flags. Never attribute them to aiqclib, and
+  do not name aiqclib on the site. nrtqclib's flags are a fixed, open
+  reference, **never ground truth**.
+- nrtqc-diff's repository-only notes describe an **earlier, private
+  implementation** of the same tests. Never name it, its scripts or its
+  folders, and do not link to nrtqc-diff's documents about it.
+- Every command and option on the site comes from the tools' own READMEs,
+  docs and scripts. Check a new one there (and that its link answers 200)
+  before writing it.
+- Plain, constructive prose. The site explains what the tools do and how;
+  it does not judge the products or their producers.
+
+## Git (gitflow, without pull requests)
+
+- `main` holds the released versions, and every push to it publishes the
+  site. `develop` integrates. Never commit directly to either.
+- Work on `feature/<name>` from `develop`, merge back with
+  `git merge --no-ff`, delete the branch.
+- To publish, make `release/<version>` from `develop`, merge it into `main`
+  with `--no-ff`, merge it back into `develop`, delete it, push both.
+- Commit, merge and push only when the author asks.
+- End commit messages with the `Co-Authored-By` line the session gives.
+
+## Releasing and Zenodo
+
+A release names one version of each tool. To make one:
+
+1. On `release/<version>`, set the versions, dates and DOIs in
+   `_variables.yml`, `CITATION.cff` (`version`, `date-released`,
+   `references`), `.zenodo.json` (description and `related_identifiers`) and
+   the table in `README.md`, and add the release to `CHANGELOG.md`. A tool's
+   version DOI is on its Zenodo record
+   (`curl https://zenodo.org/api/records/<id>`; for the versions of a concept,
+   `https://zenodo.org/api/records?q=conceptrecid:<id>&allversions=true`).
+2. Merge into `main`, tag the merge `v<version>` (annotated), push, and make
+   a GitHub release of the tag. Zenodo archives the release and assigns its
+   DOI.
+3. Add the DOI to `CITATION.cff` (`doi`), `cite.qmd` and the README.
+
+**Status (2026-11-27):** 1.0.0 is on `main` and live, **not tagged**.
+Zenodo's GitHub integration listed no repositories at all after "Sync now"
+(an issue on Zenodo's side; the other tools' webhooks are still active), so
+nrt-audit is not enabled there yet. Do not tag `v1.0.0` until it is enabled:
+a release made before then is not archived. If the integration stays broken,
+the fallback is a manual Zenodo upload of the release's source zip with
+`.zenodo.json`'s metadata, later versions added as new versions of that
+record.
+
+## The manuscript that cites it
+
+`nrtqc-manuscript` (`/scratch/workspace/nrtqc-manuscript`, its own session)
+cites nrt-audit 1.0.0 once in place of the four tools. Its `references.bib`
+holds the placeholder DOI `10.5281/zenodo.XXXXXXXX`. When nrt-audit has its
+DOI, tell the author, so the manuscript session replaces the placeholder and
+runs `docx_refs.py update`. Keep the suite's title, version and tools in
+step with that entry.

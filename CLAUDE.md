@@ -108,12 +108,11 @@ A release names one version of each tool. To make one:
    DOI.
 3. Add the DOI to `CITATION.cff` (`doi`), `cite.qmd` and the README.
 
-**Status (2026-12-06):** 1.0.0 (2026-11-27) went live on `main` but was
-never tagged or archived. Zenodo's webhook on nrt-audit has been active since
-2026-11-29 (its ping was answered 202). 1.1.0 was prepared on 2026-11-30 with
-ctddump 0.38.0 and nrtqc-diff 0.19.0 but never committed, and now bundles
-ctddump 0.43.1 and nrtqc-diff 0.25.0. It is the first release made for Zenodo
-to archive. Do not make a GitHub release of an older tag after a
+**Status (2026-12-06):** 1.1.0 is released and archived on Zenodo:
+version DOI 10.5281/zenodo.24890754, concept DOI 10.5281/zenodo.24890753
+(record 24890754). It was the first release archived. 1.0.0 (2026-11-27)
+went live on `main` but was never released; its tag `v1.0.0` (on b212774)
+only marks it, with no GitHub release and no Zenodo record. Do not make a GitHub release of an older tag after a
 newer one is archived: Zenodo would take it as the latest version. If an
 archive fails, the fallback is a manual Zenodo upload of the release's source
 zip with `.zenodo.json`'s metadata, later versions added as new versions of

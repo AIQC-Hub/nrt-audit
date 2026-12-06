@@ -24,6 +24,11 @@ keywords:
   - Copernicus Marine
 version: "1.1.0"
 date-released: "2026-12-06"
+doi: "10.5281/zenodo.24890754"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24890753"
+    description: "The concept DOI, which resolves to the latest release"
 references:
   - type: software
     title: "ctddump"

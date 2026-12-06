@@ -21,7 +21,11 @@ four can be cited once.
 ## Citing
 
 Cite the release of nrt-audit you used (see `CITATION.cff`, or GitHub's "Cite
-this repository"). Its DOI is assigned on Zenodo at the first release.
+this repository"). Version 1.1.0 is
+[doi:10.5281/zenodo.24890754](https://doi.org/10.5281/zenodo.24890754), and
+the concept DOI
+[10.5281/zenodo.24890753](https://doi.org/10.5281/zenodo.24890753) resolves to
+the latest release.
 
 ## The site
 
@@ -69,9 +73,8 @@ A release names one version of each tool. To make one:
 2. Add the release to `CHANGELOG.md`.
 3. Merge the release branch into `main`, tag the merge (`v<version>`) and make
    a GitHub release of the tag. Zenodo
-   archives it and assigns its DOI. On the first release, enable the
-   repository in Zenodo's GitHub settings beforehand, then add the concept DOI
-   to `CITATION.cff` and `cite.qmd`.
+   archives it and assigns its DOI. Then add the release's DOI to
+   `_variables.yml`, `CITATION.cff` (`doi`) and the Citing section above.
 
 ## License
 

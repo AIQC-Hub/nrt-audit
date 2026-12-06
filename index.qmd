@@ -18,7 +18,7 @@ tool, so it can be cited once for all four (see [Cite](cite.qmd)).
 
 | Tool | What it does | Version | Elsewhere |
 | ------------ | ------------------------------------------------------------ | ------------ | ------------ |
-| [ctddump](tools/ctddump.qmd) | Converts the NetCDF files to Parquet, merges them, and removes unusable and duplicate profiles | {{< var ctddump.version >}} | [docs](https://aiqc-hub.github.io/ctddump/), [code](https://github.com/AIQC-Hub/ctddump) |
+| [ctddump](tools/ctddump.qmd) | Converts the NetCDF files to Parquet, merges them, removes unusable profiles and obvious duplicates, and links the other duplicates | {{< var ctddump.version >}} | [docs](https://aiqc-hub.github.io/ctddump/), [code](https://github.com/AIQC-Hub/ctddump) |
 | [seastamp](tools/seastamp.qmd) | Stamps every position with the sea floor depth (GEBCO), and with the distance to the coast, sea area and nearest country if wanted | {{< var seastamp.version >}} | [docs](https://aiqc-hub.github.io/seastamp/), [code](https://github.com/AIQC-Hub/seastamp) |
 | [nrtqclib](tools/nrtqclib.qmd) | Runs the automated NRT QC tests on temperature and salinity, one flag column per test and a final flag per variable | {{< var nrtqclib.version >}} | [docs](https://nrtqclib.readthedocs.io/), [code](https://github.com/AIQC-Hub/nrtqclib) |
 | [nrtqc-diff](tools/nrtqc-diff.qmd) | Compares the flags distributed with the data with nrtqclib's, as a static dashboard and as tables and figures | {{< var nrtqc_diff.version >}} | [site](https://aiqc-hub.github.io/nrtqc-diff/), [code](https://github.com/AIQC-Hub/nrtqc-diff) |
@@ -33,7 +33,7 @@ Each tool adds to the table of the one before.
 
 ```{mermaid}
 flowchart TD
-  A["NetCDF files of a Copernicus Marine in situ product"] -->|"ctddump: convert, merge, clean, remove duplicates"| B["Parquet file, one row per observation"]
+  A["NetCDF files of a Copernicus Marine in situ product"] -->|"ctddump: convert, merge, clean, mark passes and duplicates"| B["Parquet file, one row per observation"]
   B -->|"seastamp: sea floor depth at each position"| C["Parquet file with a bathymetry column"]
   C -->|"nrtqclib: the NRT QC tests"| D["Parquet file with nrtqclib's flags beside the distributed ones"]
   D -->|"nrtqc-diff: compare the two sets of flags"| E["Dashboard, tables and figures"]

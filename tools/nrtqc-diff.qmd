@@ -21,10 +21,13 @@ the site's Analyses pages and for a manuscript. Version
 
 nrtqc-diff is where the audit's findings come from. It compares the two sets
 of flags value by value, finds where the differences come from (a product, a
-platform, a profile, a test), and measures each issue. It also keeps apart
-what should not be compared with automated tests: profiles in delayed mode,
-whose flags may be an operator's, profiles whose data mode the files do not
-give, and profiles on land, whose differences are mostly about the position.
+platform, a profile, a test), and measures each issue. For each profile it
+gives a class per side, saying why nrtqclib alone or the producer alone flags
+levels of it. It also keeps apart what should not be compared with automated
+tests: profiles in delayed mode, whose flags may be an operator's, profiles
+whose data mode the files do not give, profiles on land, whose differences are
+mostly about the position, and the upcasts and merged passes ctddump marks.
+Profiles ctddump links as one cast stored more than once are compared once.
 
 ## The site
 
@@ -32,11 +35,12 @@ give, and profiles on land, whose differences are mostly about the position.
 | -------------------- | ------------------------------------------------------------ |
 | Regions and products | One row per product: how much of it was kept, and how the two sets of flags line up, with the share of observations they disagree on |
 | Platforms | One row per platform of a product, to find which platforms the differences come from, and a click lists its profiles |
-| Dashboard | One profile at a time: temperature and salinity against pressure, each point coloured by which side flagged it, and which nrtqclib tests failed |
-| Analyses | The figures and tables that measure each issue |
+| Dashboard | One profile at a time. Plots: temperature and salinity against pressure, each point coloured by which side flagged it, and which nrtqclib tests failed. Tables: every profile of the product, and the selected profile's counts. Values: the levels joined in the order the file stores them, with no flags |
+| Analyses | The figures and tables that measure each issue, one page each, from the data conversion, the pressure order and the merged passes to the flag differences and why they differ |
 
-The profiles are split into groups, mostly by data mode: NRT only, delayed
-mode, data mode unknown, and on land. NRT only is the default.
+The profiles are split into groups: on land, merged passes and upcasts first,
+then by data mode, as NRT only, delayed mode, estimated delayed mode and data
+mode unknown. NRT only is the default, so it compares downcasts only.
 
 ## Install
 
@@ -85,8 +89,9 @@ product of a hundred million observations does not have to fit in memory.
 
 ## The analyses
 
-`uv run nrtqc-diff analyse` reads nrtqclib's output with ctddump's and
-seastamp's reports, and writes small tables (about 4 MB in all).
+After the build, `uv run nrtqc-diff analyse`, with the same configuration,
+reads the profiles the build published with ctddump's and seastamp's reports,
+and writes small tables (about 4 MB in all).
 `Rscript analysis/run_all.R` draws the figures from those tables, as SVG for
 the site and PDF for a manuscript. The R scripts never read observations.
 Which reports the analyses read is set in the `analyses` section of the

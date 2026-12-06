@@ -39,22 +39,40 @@ W=$E/work
 # One Parquet file per NRT NetCDF file (BO_PR_CT_*.nc), in parallel
 ctddump batch convert nrt_bo --output $W/pq $E/source
 
-# Merge them, numbering the profiles and observations, sorted by pressure
-ctddump concat convert $W/pq $W/merged.parquet
+# Mark the upcasts of full down-and-up casts, while the files keep their stored order
+ctddump markpres $W/pq $W/pq_marked
 
-# Drop profiles with no temperature, salinity or pressure at all
-ctddump dropna $W/merged.parquet $W/na.parquet
+# Merge the marked files, numbering the profiles and observations, sorted by pressure
+ctddump concat convert $W/pq_marked $W/merged.parquet
 
 # Drop profiles whose date or position the producer flagged bad
-ctddump dropqc $W/na.parquet $W/qc.parquet
+ctddump dropqc $W/merged.parquet $W/qc.parquet
 
-# List the duplicate profiles, then keep one profile of each group
-ctddump markdup $W/qc.parquet $W/marked.parquet $W/duplicates.tsv
+# Mark every profile as a downcast, an upcast or merged passes
+ctddump markpass $W/qc.parquet $W/passes.parquet
+
+# Drop profiles with no temperature, salinity or pressure at all
+ctddump dropna $W/passes.parquet $W/na.parquet
+
+# Link the duplicate profiles, then drop the obvious ones
+ctddump markdup $W/na.parquet $W/marked.parquet $W/duplicates.tsv
 ctddump dedup $W/marked.parquet $E/input/nrt_bo.parquet
 
 # A summary of the result
 ctddump report parquet --level global --format text $E/input/nrt_bo.parquet
 ```
+
+`markpres` runs before the merge because only the stored order tells a full
+cast: once sorted by pressure, its downcast and upcast are interleaved. The
+merge keeps each upcast `markpres` marked as a profile of its own, and
+`markpass` marks every profile `down`, `up` or `mixed`, the last for two or
+more passes in one profile. No profile is dropped for its passes: nrtqc-diff
+sets the upcasts and merged passes apart in groups of their own. `dedup` drops
+only the obvious duplicates and keeps the profiles `markdup` links otherwise,
+which nrtqc-diff compares once per group. ctddump's
+[Baltic workflow](https://aiqc-hub.github.io/ctddump/examples/baltic.html)
+also runs `filter` between `dropqc` and `markpass`, to keep the profiles
+inside its box of the Baltic Sea. This example keeps the whole product.
 
 `batch convert` may print `HDF5-DIAG` messages about attributes it cannot
 find. They are harmless when the command ends with exit status 0. Every

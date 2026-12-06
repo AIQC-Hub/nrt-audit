@@ -6,7 +6,7 @@ abstract: >-
   A suite of four open tools to audit the near real time (NRT) quality control
   flags of in situ ocean profiles from the distributed files alone: ctddump
   converts the NetCDF files of the Copernicus Marine in situ products to
-  Parquet and cleans them, seastamp stamps every position with the sea floor
+  Parquet, cleans them and links the duplicate profiles, seastamp stamps every position with the sea floor
   depth, nrtqclib runs the automated NRT QC tests, and nrtqc-diff compares the
   distributed flags with nrtqclib's. Each release names the version of each
   tool it bundles.
@@ -22,17 +22,17 @@ keywords:
   - quality control
   - near real time
   - Copernicus Marine
-version: "1.0.0"
-date-released: "2026-11-27"
+version: "1.1.0"
+date-released: "2026-12-06"
 references:
   - type: software
     title: "ctddump"
     authors:
       - family-names: "Saito"
         given-names: "Takaya"
-    version: "0.37.2"
-    date-released: "2026-11-09"
-    doi: "10.5281/zenodo.24093111"
+    version: "0.43.1"
+    date-released: "2026-12-03"
+    doi: "10.5281/zenodo.24790227"
     repository-code: "https://github.com/AIQC-Hub/ctddump"
   - type: software
     title: "seastamp"
@@ -57,7 +57,7 @@ references:
     authors:
       - family-names: "Saito"
         given-names: "Takaya"
-    version: "0.18.0"
-    date-released: "2026-11-18"
-    doi: "10.5281/zenodo.24345538"
+    version: "0.25.0"
+    date-released: "2026-12-06"
+    doi: "10.5281/zenodo.24889425"
     repository-code: "https://github.com/AIQC-Hub/nrtqc-diff"

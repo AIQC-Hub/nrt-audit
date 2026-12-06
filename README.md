@@ -13,10 +13,10 @@ four can be cited once.
 
 | Tool | What it does | Version |
 | --- | --- | --- |
-| [ctddump](https://github.com/AIQC-Hub/ctddump) | Converts the NetCDF files of the Copernicus Marine in situ products to Parquet, merges them, and removes unusable and duplicate profiles | 0.37.2 |
+| [ctddump](https://github.com/AIQC-Hub/ctddump) | Converts the NetCDF files of the Copernicus Marine in situ products to Parquet, merges them, removes unusable profiles and obvious duplicates, and links the other duplicates | 0.43.1 |
 | [seastamp](https://github.com/AIQC-Hub/seastamp) | Stamps every position with the sea floor depth (GEBCO) and other sea attributes | 0.19.1 |
 | [nrtqclib](https://github.com/AIQC-Hub/nrtqclib) | Runs the automated NRT QC tests on temperature and salinity | 0.1.7 |
-| [nrtqc-diff](https://github.com/AIQC-Hub/nrtqc-diff) | Compares the distributed flags with nrtqclib's, as a dashboard and as tables and figures | 0.18.0 |
+| [nrtqc-diff](https://github.com/AIQC-Hub/nrtqc-diff) | Compares the distributed flags with nrtqclib's, as a dashboard and as tables and figures | 0.25.0 |
 
 ## Citing
 
@@ -67,7 +67,7 @@ A release names one version of each tool. To make one:
    `.zenodo.json` (the description and `related_identifiers`), and the
    versions in the table above. A tool's version DOI is on its Zenodo record.
 2. Add the release to `CHANGELOG.md`.
-3. Merge the release branch into `main`, tag the merge (`v1.0.0`) and make
+3. Merge the release branch into `main`, tag the merge (`v<version>`) and make
    a GitHub release of the tag. Zenodo
    archives it and assigns its DOI. On the first release, enable the
    repository in Zenodo's GitHub settings beforehand, then add the concept DOI

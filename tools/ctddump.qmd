@@ -6,9 +6,11 @@ subtitle: "From the NetCDF files of a product to one clean table of observations
 ctddump is a command-line program, written in Rust, that reads the CTD
 profiles of the Copernicus Marine in situ products from their NetCDF files and
 writes them as Parquet, one row per observation. It then merges the files of a
-product, numbers its profiles, sorts each profile by pressure, and removes the
-profiles that cannot be tested and the duplicates, keeping a record of what it
-removed. Version {{< var ctddump.version >}} is part of nrt-audit
+product, numbers its profiles and sorts each by pressure, keeping the upcast of
+a full down-and-up cast as a profile of its own. It marks every profile as a
+downcast, an upcast or merged passes, removes the profiles that cannot be
+tested and the obvious duplicates, and links the other duplicates, keeping a
+record of what it removed. Version {{< var ctddump.version >}} is part of nrt-audit
 {{< var suite.version >}}.
 
 [Documentation](https://aiqc-hub.github.io/ctddump/) ·
@@ -21,11 +23,23 @@ removed. Version {{< var ctddump.version >}} is part of nrt-audit
 Every later step works on the table ctddump builds, so its choices are part of
 the audit. It reads each product as its files store it, which lets the audit
 see what a user downloads: the data mode of every value, the flags, and the
-positions and platform codes as given. Before it sorts a profile by pressure,
-`checkpres` records the profiles whose pressure steps back up, which the sort
-would hide. Its duplicate list shows the same profile stored more than once,
-within one platform or under several platform codes. Its reports and
-duplicate lists feed nrtqc-diff's analyses.
+positions and platform codes as given. Before the merge sorts the profiles by
+pressure, `markpres` reads each file in its stored order. It records the
+profiles whose pressure steps back up, which the sort would hide, and marks the
+upcast of each full down-and-up cast, which the sort would interleave with the
+downcast, so the merge keeps it apart. During cleaning, `markpass` marks every
+profile `down`, `up` or `mixed`, the last for two or more passes in one
+profile, which no sort can put right. Nothing is dropped for its passes: mixed
+profiles are kept whole and marked, so a later step can set them apart.
+`markdup` links the profiles stored more than once, within one file, under one
+date and position, or with the same values under another platform code, and
+marks the levels that repeat a pressure inside a profile. `dedup` then drops
+only the obvious duplicates, copies within one file and profiles sharing a date
+and position, and keeps the others linked. `convert` sets Sea-Bird's bad value,
+-9.99e-29, missing in temperature and salinity, and names the levels that held
+it. ctddump's reports and duplicate lists feed nrtqc-diff's analyses, among
+them [Pressure order and upcasts](https://aiqc-hub.github.io/nrtqc-diff/analyses-upcasts.html)
+and [Merged passes and upcasts](https://aiqc-hub.github.io/nrtqc-diff/analyses-passes.html).
 
 ## What it reads
 
@@ -85,20 +99,23 @@ A whole product goes through the same steps for every file. The
 
 ## The commands
 
-Every command takes `--help`.
+Every command takes `--help`. The cleaning commands are listed in the order
+they run: `dropqc`, `filter`, `markpass` and `dropna`, then `markdup` and
+`dedup`.
 
 | Command | What it does |
 | ------------------------------- | ------------------------------------------------------------ |
 | `convert` | One NetCDF file to Parquet |
 | `batch convert`, `batch header` | Every matching file of a folder tree to Parquet or YAML, in parallel |
 | `header` | One file's metadata (global attributes, variables) to YAML |
-| `checkpres` | Lists the profiles whose pressure steps back up, before they are sorted, as stored bottom up or going down and up again |
-| `concat convert` | Merges the Parquet files of a product, numbers profiles and observations, sorts each profile by pressure, drops rows without pressure |
-| `filter` | Keeps or drops whole profiles by a longitude and latitude box |
-| `dropna` | Drops profiles with no temperature, no salinity or no pressure at all |
+| `markpres` | Reads the Parquet files in their stored order, before the merge: lists the profiles whose pressure steps back up, and marks the upcast of each full down-and-up cast |
+| `concat convert` | Merges the Parquet files of a product, marked or not, numbers profiles and observations, sorts each profile by pressure, keeps a marked upcast as a profile of its own, drops rows without pressure |
 | `dropqc` | Drops profiles whose time or position flag is set and not good |
-| `markdup` | Marks profiles sharing a date and position (rounded) across platforms, and lists them |
-| `dedup` | Keeps one profile of each duplicate group, the one with the most observations |
+| `filter` | Keeps or drops whole profiles by a longitude and latitude box |
+| `markpass` | Marks every profile `down`, `up` or `mixed` (two or more passes in one profile) and says whether the file's direction marks describe its passes. `--upcast drop` drops the upcasts instead |
+| `dropna` | Drops profiles with no temperature, no salinity or no pressure at all |
+| `markdup` | Links the profiles stored more than once (copies and other records of one file, a shared date and rounded position, the same values under another key), marks the levels that repeat a pressure, and lists them |
+| `dedup` | Drops the obvious duplicates, copies within one file and profiles sharing a date and position, keeping the one with the most levels. Profiles linked otherwise stay |
 | `compare` | How far two products hold each other's profiles, for example an NRT product and CORA |
 | `report` | Summarises a Parquet file (whole, per platform or per profile) or a YAML file |
 
@@ -114,7 +131,20 @@ One row per observation, the same for every source:
 | `pres`, `deph`, `temp`, `psal` | The measurements, `NaN` where missing |
 | `temp_qc`, `psal_qc`, `pres_qc`, `deph_qc` | The flags the file carries for each value |
 | `temp_dm`, `psal_dm`, `pres_dm` | The data mode of each value, `R`, `A` or `D`, empty when the file does not say |
+| `direction` | The profile's direction mark as the file gives it, `A`, `D` or `U` |
+| `bad_value` | The variables whose source held Sea-Bird's bad value, which is set missing in temperature and salinity |
 | `filename` | The file the row came from |
+
+The cleaning and the duplicate steps add their marks:
+
+| Columns | What they hold |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `src_profile_no`, `src_observation_no` | The record and level as the source file stores them, so the stored order can be rebuilt |
+| `cast_pass`, `mixed_by` | From `markpass`: `down`, `up` or `mixed`, and for `mixed` the tests that found it |
+| `pass_severity`, `pass_reason` | Whether the file's direction marks describe the profile's passes, and why not |
+| `is_dup`, `dup_group`, `dup_reason` | From `markdup`: the profile's duplicate group and how it is linked (`copy`, `record`, `key`, `values`) |
+| `dup_keep`, `dup_drop` | Whether the profile stands for its group, and whether `dedup` drops it |
+| `obs_dup`, `obs_dup_of` | A level that repeats an earlier pressure of its profile, and which level it repeats |
 
 See the [output schema](https://aiqc-hub.github.io/ctddump/output-schema.html)
 for every column and its type.

@@ -23,10 +23,13 @@ nrtqc-diff is where the audit's findings come from. It compares the two sets
 of flags value by value, finds where the differences come from (a product, a
 platform, a profile, a test), and measures each issue. For each profile it
 gives a class per side, saying why nrtqclib alone or the producer alone flags
-levels of it. It also keeps apart what should not be compared with automated
-tests: profiles in delayed mode, whose flags may be an operator's, profiles
-whose data mode the files do not give, profiles on land, whose differences are
-mostly about the position, and the upcasts and merged passes ctddump marks.
+levels of it, and counts the profiles with an issue of the profile as a whole,
+such as density falling with depth, repeated pressures or missing values not
+declared as missing, by how each side's flags treat them. It also keeps apart
+what should not be compared with automated tests: profiles in delayed mode,
+whose flags may be an operator's, profiles whose data mode the files do not
+give, profiles on land, whose differences are mostly about the position, and
+the upcasts and merged passes ctddump marks.
 Profiles ctddump links as one cast stored more than once are compared once.
 
 ## The site

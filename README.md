@@ -16,12 +16,13 @@ four can be cited once.
 | [ctddump](https://github.com/AIQC-Hub/ctddump) | Converts the NetCDF files of the Copernicus Marine in situ products to Parquet, merges them, removes unusable profiles and obvious duplicates, and links the other duplicates | 0.43.1 |
 | [seastamp](https://github.com/AIQC-Hub/seastamp) | Stamps every position with the sea floor depth (GEBCO) and other sea attributes | 0.19.1 |
 | [nrtqclib](https://github.com/AIQC-Hub/nrtqclib) | Runs the automated NRT QC tests on temperature and salinity | 0.1.7 |
-| [nrtqc-diff](https://github.com/AIQC-Hub/nrtqc-diff) | Compares the distributed flags with nrtqclib's, as a dashboard and as tables and figures | 0.25.0 |
+| [nrtqc-diff](https://github.com/AIQC-Hub/nrtqc-diff) | Compares the distributed flags with nrtqclib's, as a dashboard and as tables and figures | 0.28.0 |
 
 ## Citing
 
 Cite the release of nrt-audit you used (see `CITATION.cff`, or GitHub's "Cite
-this repository"). Version 1.1.0 is
+this repository"). Version 1.2.0's DOI is assigned when Zenodo archives
+it. Version 1.1.0 is
 [doi:10.5281/zenodo.24890754](https://doi.org/10.5281/zenodo.24890754), and
 the concept DOI
 [10.5281/zenodo.24890753](https://doi.org/10.5281/zenodo.24890753) resolves to
@@ -70,11 +71,14 @@ A release names one version of each tool. To make one:
    `CITATION.cff` (`version`, `date-released`, `references`) and
    `.zenodo.json` (the description and `related_identifiers`), and the
    versions in the table above. A tool's version DOI is on its Zenodo record.
+   Remove the previous release's DOI (`suite.doi`, `CITATION.cff`'s `doi`,
+   the citation in `cite.qmd`), so the archived release does not carry it.
 2. Add the release to `CHANGELOG.md`.
 3. Merge the release branch into `main`, tag the merge (`v<version>`) and make
    a GitHub release of the tag. Zenodo
    archives it and assigns its DOI. Then add the release's DOI to
-   `_variables.yml`, `CITATION.cff` (`doi`) and the Citing section above.
+   `_variables.yml` (`suite.doi`), `CITATION.cff` (`doi`), the citation in
+   `cite.qmd` and the Citing section above.
 
 ## License
 

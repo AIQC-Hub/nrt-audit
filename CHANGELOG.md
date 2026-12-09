@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 (2026-12-09)
+
+Bundles nrtqc-diff 0.28.0, with ctddump 0.43.1, seastamp 0.19.1 and nrtqclib
+0.1.7 as before.
+
+- nrtqc-diff 0.26.0 adds the producer-side class Small inversions, for
+  profiles whose one-sided levels sit mostly on small density inversions.
+- nrtqc-diff 0.26.1 and 0.27.1 make the NRT to CORA matching and every
+  analysis table the same from run to run, ties between copies of a cast
+  included.
+- nrtqc-diff 0.27.0 and 0.28.0 count the profiles with an issue of the
+  profile as a whole (linked, merged passes, upcast, on land, density
+  falling with depth, repeated pressures, copied levels, missing values not
+  declared as missing, values stored to 0.1) and how each side's flags
+  treat them, and add tables of the stored pressure order by `DIRECTION`
+  mark and of the levels of the example profiles. Sea-Bird's bad value
+  reads "Missing values not declared as missing" on its site.
+- The nrtqc-diff page follows these versions.
+
 ## 1.1.0 (2026-12-06)
 
 Bundles ctddump 0.43.1 and nrtqc-diff 0.25.0, with seastamp 0.19.1 and

@@ -112,10 +112,10 @@ A release names one version of each tool. To make one:
 3. Add the DOI to `_variables.yml` (`suite.doi`), `CITATION.cff` (`doi`),
    `cite.qmd` and the README.
 
-**Status (2026-12-09):** 1.2.0 (nrtqc-diff 0.28.0) is prepared on
-`release/1.2.0`, not yet merged or archived. 1.1.0 is released and archived
-on Zenodo: version DOI 10.5281/zenodo.24890754, concept DOI
-10.5281/zenodo.24890753 (record 24890754). It was the first release archived. 1.0.0 (2026-11-27)
+**Status (2026-12-09):** 1.2.0 (nrtqc-diff 0.28.0) is released and archived
+on Zenodo: version DOI 10.5281/zenodo.25024551 (record 25024551). 1.1.0
+(2026-12-06) has version DOI 10.5281/zenodo.24890754 (record 24890754), the
+first release archived. The concept DOI of both is 10.5281/zenodo.24890753. 1.0.0 (2026-11-27)
 went live on `main` but was never released; its tag `v1.0.0` (on b212774)
 only marks it, with no GitHub release and no Zenodo record. Do not make a GitHub release of an older tag after a
 newer one is archived: Zenodo would take it as the latest version. If an
@@ -129,6 +129,7 @@ that record.
 cites nrt-audit once in place of the four tools. Its data release is
 `data-2026-12-11`, made with ctddump 0.43.1 and nrtqc-diff 0.28.0, which
 nrt-audit 1.2.0 bundles. Its `references.bib` (`saito_nrtaudit`) still cites
-1.1.0 (10.5281/zenodo.24890754). When 1.2.0 has its DOI, tell the author, so
-the manuscript session updates that entry and runs `docx_refs.py update`. Keep the suite's title, version and tools in
+1.1.0 (10.5281/zenodo.24890754): the author is to have the manuscript session
+update it to 1.2.0 (10.5281/zenodo.25024551, 2026-12-09) and run
+`docx_refs.py update`. Keep the suite's title, version and tools in
 step with that entry.

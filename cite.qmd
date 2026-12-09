@@ -9,9 +9,9 @@ one reference covers all four:
 
 > Saito, T. (2026). *nrt-audit: open tools to audit the near real time quality
 > control flags of in situ ocean profiles* (version {{< var suite.version >}}).
-> Zenodo. DOI assigned when Zenodo archives this release.
+> Zenodo. [doi:{{< var suite.doi >}}](https://doi.org/{{< var suite.doi >}})
 
-The concept DOI,
+This DOI resolves to version {{< var suite.version >}}. The concept DOI,
 [{{< var suite.concept_doi >}}](https://doi.org/{{< var suite.concept_doi >}}),
 resolves to the latest release.
 

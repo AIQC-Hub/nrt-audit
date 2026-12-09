@@ -4,6 +4,7 @@
 suite:
   version: 1.2.0
   date: 2026-12-09
+  doi: 10.5281/zenodo.25024551
   concept_doi: 10.5281/zenodo.24890753
 ctddump:
   version: 0.43.1

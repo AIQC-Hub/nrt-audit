@@ -21,9 +21,8 @@ four can be cited once.
 ## Citing
 
 Cite the release of nrt-audit you used (see `CITATION.cff`, or GitHub's "Cite
-this repository"). Version 1.2.0's DOI is assigned when Zenodo archives
-it. Version 1.1.0 is
-[doi:10.5281/zenodo.24890754](https://doi.org/10.5281/zenodo.24890754), and
+this repository"). Version 1.2.0 is
+[doi:10.5281/zenodo.25024551](https://doi.org/10.5281/zenodo.25024551), and
 the concept DOI
 [10.5281/zenodo.24890753](https://doi.org/10.5281/zenodo.24890753) resolves to
 the latest release.

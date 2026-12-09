@@ -24,6 +24,7 @@ keywords:
   - Copernicus Marine
 version: "1.2.0"
 date-released: "2026-12-09"
+doi: "10.5281/zenodo.25024551"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24890753"

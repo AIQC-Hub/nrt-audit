@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (2026-12-11)
+
+Bundles nrtqc-diff 0.29.0, with ctddump 0.43.1, seastamp 0.19.1 and nrtqclib
+0.1.7 as before.
+
+- nrtqc-diff 0.29.0 adds `passes_merge_test`, an analysis that tries
+  ctddump's interleaved passes setting on profiles merged with copies of
+  themselves and with the next cast of their platform, and files a full
+  cast that ctddump left whole and marked `mixed` under an order of its own
+  (`cast_mixed`) instead of as its downcast. No comparison of flags changes.
+- nrtqc-diff 0.29.0 counts in `dm_share_hist` and `dm_threshold` only the
+  profiles it files by data mode, with no merged passes and no upcasts.
+
 ## 1.2.0 (2026-12-09)
 
 Bundles nrtqc-diff 0.28.0, with ctddump 0.43.1, seastamp 0.19.1 and nrtqclib

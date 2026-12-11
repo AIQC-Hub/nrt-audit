@@ -9,12 +9,12 @@ of each tool the suite bundles, so a paper can cite the four once.
 - Site: <https://aiqc-hub.github.io/nrt-audit/>
 - Repository: <https://github.com/AIQC-Hub/nrt-audit>
 
-| Tool | Repository | Bundled in 1.2.0 | Version DOI |
+| Tool | Repository | Bundled in 1.3.0 | Version DOI |
 | --- | --- | --- | --- |
 | ctddump | AIQC-Hub/ctddump (Rust CLI) | 0.43.1 | 10.5281/zenodo.24790227 |
 | seastamp | AIQC-Hub/seastamp (Rust CLI) | 0.19.1 | 10.5281/zenodo.24094203 |
 | nrtqclib | AIQC-Hub/nrtqclib (Python, PyPI) | 0.1.7 | 10.5281/zenodo.24167919 |
-| nrtqc-diff | AIQC-Hub/nrtqc-diff (Python and Quarto) | 0.28.0 | 10.5281/zenodo.24959247 |
+| nrtqc-diff | AIQC-Hub/nrtqc-diff (Python and Quarto) | 0.29.0 | 10.5281/zenodo.25072372 |
 
 The tools are separate projects with their own releases. Read them freely
 (`gh api repos/AIQC-Hub/<tool>/...`, local clones under `/scratch/workspace/`),
@@ -112,10 +112,12 @@ A release names one version of each tool. To make one:
 3. Add the DOI to `_variables.yml` (`suite.doi`), `CITATION.cff` (`doi`),
    `cite.qmd` and the README.
 
-**Status (2026-12-09):** 1.2.0 (nrtqc-diff 0.28.0) is released and archived
-on Zenodo: version DOI 10.5281/zenodo.25024551 (record 25024551). 1.1.0
-(2026-12-06) has version DOI 10.5281/zenodo.24890754 (record 24890754), the
-first release archived. The concept DOI of both is 10.5281/zenodo.24890753. 1.0.0 (2026-11-27)
+**Status (2026-12-11):** 1.3.0 (nrtqc-diff 0.29.0) is prepared on
+`release/1.3.0`, not yet merged, tagged or archived. 1.2.0 (2026-12-09,
+nrtqc-diff 0.28.0) has version DOI 10.5281/zenodo.25024551 (record
+25024551). 1.1.0 (2026-12-06) has version DOI 10.5281/zenodo.24890754
+(record 24890754), the first release archived. The concept DOI of all is
+10.5281/zenodo.24890753. 1.0.0 (2026-11-27)
 went live on `main` but was never released; its tag `v1.0.0` (on b212774)
 only marks it, with no GitHub release and no Zenodo record. Do not make a GitHub release of an older tag after a
 newer one is archived: Zenodo would take it as the latest version. If an
@@ -127,9 +129,9 @@ that record.
 
 `nrtqc-manuscript` (`/scratch/workspace/nrtqc-manuscript`, its own session)
 cites nrt-audit once in place of the four tools. Its data release is
-`data-2026-12-11`, made with ctddump 0.43.1 and nrtqc-diff 0.28.0, which
-nrt-audit 1.2.0 bundles. Its `references.bib` (`saito_nrtaudit`) still cites
-1.1.0 (10.5281/zenodo.24890754): the author is to have the manuscript session
-update it to 1.2.0 (10.5281/zenodo.25024551, 2026-12-09) and run
+`data-2026-12-12` (in `data.yml`), written by nrtqc-diff 0.29.0, which
+nrt-audit 1.3.0 bundles. Its `references.bib` (`saito_nrtaudit`) still cites
+1.2.0 (10.5281/zenodo.25024551): once Zenodo archives 1.3.0, the author is to
+have the manuscript session update it to 1.3.0 and its DOI and run
 `docx_refs.py update`. Keep the suite's title, version and tools in
 step with that entry.
